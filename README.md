@@ -1,0 +1,2 @@
+# bilsem_deneme
+eğitim
