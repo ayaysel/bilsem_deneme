@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BİLSEM Deneme Sınavı - 3. Sınıf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #eceff1;
+      user-select: none;
+    }
+    .option-card {
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-card:hover:not(.review-mode) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(13, 71, 161, 0.15);
+    }
+    .option-card:active:not(.review-mode) {
+      transform: scale(0.98);
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <div id="screen-start" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-xl w-full p-6 sm:p-10 text-center">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 text-blue-800 mb-4 shadow-inner">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-[#0d47a1] tracking-tight">BİLSEM Deneme Sınavı</h1>
+      <p class="text-lg font-semibold text-slate-500 mt-1">3. Sınıf Hazırlık Modülü</p>
+
+      <div class="mt-6 bg-slate-50 rounded-2xl p-5 border border-slate-200/80 text-slate-700 space-y-2.5 text-sm sm:text-base">
+        <div class="flex items-center justify-center gap-3 font-bold text-[#1565c0] text-base sm:text-lg pb-1 border-b border-slate-200">
+          <span>📝 21 Soru</span>
+          <span>•</span>
+          <span>⏱ 25 Dakika</span>
+        </div>
+        <p>Her soruyu dikkatlice incele ve doğru olduğunu düşündüğün seçeneğe tıkla.</p>
+        <p>Bilmediğin soruyu <strong>Boş Bırak</strong> düğmesiyle geçebilirsin.</p>
+        <p class="text-amber-700 font-medium">⚠️ Geçtiğin soruya sınav sırasında geri dönemezsin.</p>
+      </div>
+
+      <div class="mt-6">
+        <label for="student-name" class="block text-sm font-bold text-slate-600 mb-2">Adın ve Soyadın:</label>
+        <input
+          type="text"
+          id="student-name"
+          placeholder="Örn: Zeynep Yılmaz"
+          maxlength="35"
+          class="w-full max-w-xs mx-auto text-center text-lg font-semibold px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-[#1565c0] focus:outline-none focus:ring-4 focus:ring-blue-100 transition"
+        />
+      </div>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button
+          id="btn-start"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-lg shadow-lg shadow-green-900/20 transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>Sınava Başla</span>
+          <span>▶</span>
+        </button>
+        <button
+          id="btn-history-open"
+          class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-base transition cursor-pointer"
+        >
+          📊 Geçmiş Sonuçlar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SINAV / İNCELEME EKRANI ==================== -->
+  <div id="screen-exam" class="hidden flex-1 flex flex-col">
+    <!-- Üst Bilgi Çubuğu -->
+    <header class="bg-[#0d47a1] text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span id="lbl-sira" class="font-extrabold text-base sm:text-lg bg-white/15 px-3 py-1 rounded-xl">Soru 1 / 21</span>
+          <span id="lbl-kat" class="text-xs sm:text-sm font-medium text-[#bbdefb] bg-blue-950/50 px-3 py-1 rounded-xl">Sayı örüntüsü</span>
+        </div>
+        <div id="lbl-sure" class="font-extrabold text-base sm:text-lg px-3 py-1 rounded-xl bg-white/10 tracking-wide">
+          ⏱ 25:00
+        </div>
+      </div>
+      <!-- İlerleme Çubuğu -->
+      <div class="w-full h-2 bg-[#cfd8dc]">
+        <div id="progress-bar" class="h-full bg-[#43a047] transition-all duration-300" style="width: 4.76%;"></div>
+      </div>
+    </header>
+
+    <!-- Soru ve Seçenekler Gövdesi -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col items-center justify-between gap-4">
+      <!-- Soru Yönergesi -->
+      <h2 id="lbl-metin" class="text-lg sm:text-xl font-bold text-slate-800 text-center max-w-3xl leading-snug">
+        Soru metni yükleniyor...
+      </h2>
+
+      <!-- Ana Soru Tuvali (820x300 mantıksal çözünürlük, tam duyarlı ölçekleme) -->
+      <div class="w-full max-w-[820px] bg-white rounded-2xl shadow-sm border border-[#90a4ae] overflow-hidden">
+        <canvas id="question-canvas" class="w-full h-auto"></canvas>
+      </div>
+
+      <!-- A / B / C / D Seçenekleri -->
+      <div class="w-full max-w-[820px] grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Seçenek A -->
+        <div class="flex flex-col items-center">
+          <span class="font-extrabold text-base sm:text-lg text-slate-700 mb-1">A</span>
+          <div id="opt-card-0" data-idx="0" class="option-card w-full bg-white rounded-2xl border-4 border-[#cfd8dc] overflow-hidden cursor-pointer shadow-sm">
+            <canvas id="opt-canvas-0" class="w-full h-auto"></canvas>
+          </div>
+        </div>
+        <!-- Seçenek B -->
+        <div class="flex flex-col items-center">
+          <span class="font-extrabold text-base sm:text-lg text-slate-700 mb-1">B</span>
+          <div id="opt-card-1" data-idx="1" class="option-card w-full bg-white rounded-2xl border-4 border-[#cfd8dc] overflow-hidden cursor-pointer shadow-sm">
+            <canvas id="opt-canvas-1" class="w-full h-auto"></canvas>
+          </div>
+        </div>
+        <!-- Seçenek C -->
+        <div class="flex flex-col items-center">
+          <span class="font-extrabold text-base sm:text-lg text-slate-700 mb-1">C</span>
+          <div id="opt-card-2" data-idx="2" class="option-card w-full bg-white rounded-2xl border-4 border-[#cfd8dc] overflow-hidden cursor-pointer shadow-sm">
+            <canvas id="opt-canvas-2" class="w-full h-auto"></canvas>
+          </div>
+        </div>
+        <!-- Seçenek D -->
+        <div class="flex flex-col items-center">
+          <span class="font-extrabold text-base sm:text-lg text-slate-700 mb-1">D</span>
+          <div id="opt-card-3" data-idx="3" class="option-card w-full bg-white rounded-2xl border-4 border-[#cfd8dc] overflow-hidden cursor-pointer shadow-sm">
+            <canvas id="opt-canvas-3" class="w-full h-auto"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Kontrol Düğmeleri -->
+      <div id="exam-controls" class="w-full max-w-[820px] flex flex-wrap items-center justify-center gap-3 pt-1 pb-3">
+        <!-- JS ile dinamik doldurulur -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SONUÇ EKRANI ==================== -->
+  <div id="screen-result" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 max-w-3xl w-full p-6 sm:p-8 text-center">
+      <h2 id="res-title" class="text-2xl sm:text-3xl font-extrabold text-[#0d47a1]">Sınav bitti!</h2>
+      <div id="res-score" class="text-5xl sm:text-6xl font-black my-2 text-[#2e7d32]">PUAN: 100</div>
+      <p id="res-msg" class="text-base sm:text-lg font-medium text-slate-600">Harika! Çok başarılısın!</p>
+
+      <!-- Özet Kartları -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+        <div class="bg-green-50 border border-green-200 rounded-2xl p-3">
+          <div class="text-xs font-bold text-green-700 uppercase">✔ Doğru</div>
+          <div id="res-correct" class="text-2xl font-extrabold text-green-800 mt-0.5">0</div>
+        </div>
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-3">
+          <div class="text-xs font-bold text-red-700 uppercase">✘ Yanlış</div>
+          <div id="res-wrong" class="text-2xl font-extrabold text-red-800 mt-0.5">0</div>
+        </div>
+        <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3">
+          <div class="text-xs font-bold text-slate-600 uppercase">○ Boş</div>
+          <div id="res-blank" class="text-2xl font-extrabold text-slate-800 mt-0.5">0</div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+          <div class="text-xs font-bold text-blue-700 uppercase">⏱ Süre</div>
+          <div id="res-time" class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-0.5">0 dk 0 sn</div>
+        </div>
+      </div>
+
+      <!-- Konu Bazlı Başarı Tablosu -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 my-4">
+        <table class="w-full text-sm sm:text-base text-left border-collapse">
+          <thead>
+            <tr class="bg-[#cfd8dc] text-slate-800 font-bold">
+              <th class="py-2.5 px-4">Soru Tipi</th>
+              <th class="py-2.5 px-3 text-center">Doğru</th>
+              <th class="py-2.5 px-3 text-center">Toplam</th>
+              <th class="py-2.5 px-4 text-center">Başarı</th>
+            </tr>
+          </thead>
+          <tbody id="res-table-body" class="divide-y divide-slate-200 bg-white">
+            <!-- JS ile doldurulur -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Alt Eylem Düğmeleri -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+        <button id="btn-review" class="px-6 py-3 rounded-2xl bg-[#6a1b9a] hover:bg-[#4a148c] text-white font-bold shadow-md transition cursor-pointer">
+          🔍 Cevapları İncele
+        </button>
+        <button id="btn-download-csv" class="px-6 py-3 rounded-2xl bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold shadow-md transition cursor-pointer">
+          📥 Sonuçları İndir (CSV)
+        </button>
+        <button id="btn-new-exam" class="px-6 py-3 rounded-2xl bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold shadow-md transition cursor-pointer">
+          🔄 Yeni Sınav
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mt-3">Sonuçlar tarayıcı hafızasına otomatik olarak kaydedildi.</p>
+    </div>
+  </div>
+
+  <!-- ==================== GEÇMİŞ SONUÇLAR MODALI ==================== -->
+  <div id="modal-history" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full p-6 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+        <h3 class="text-xl font-extrabold text-[#0d47a1]">📊 Kayıtlı Sınav Sonuçları</h3>
+        <button id="btn-history-close" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="history-content" class="overflow-y-auto my-4 flex-1">
+        <!-- JS ile doldurulur -->
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+        <button id="btn-history-clear" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-sm cursor-pointer">
+          Geçmişi Temizle
+        </button>
+        <button id="btn-history-csv" class="px-5 py-2.5 rounded-xl bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold text-sm cursor-pointer">
+          📥 Tümünü CSV İndir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BİLDİRİM KUTUSU (TOAST) ==================== -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 bg-slate-800 text-white px-5 py-3 rounded-2xl shadow-xl font-medium text-sm z-50"></div>
+
+  <script>
+    // =================== SABİTLER VE AYARLAR ===================
+    const SORU_SAYISI = 21;       // 7 soru tipi x 3
+    const SINAV_SURESI_DK = 25;   // dakika
+
+    const KATEGORILER = [
+      "Sayı örüntüsü",
+      "Şekil örüntüsü",
+      "Matris tamamlama",
+      "Farklı olanı bul",
+      "Dikkat ve sayma",
+      "Ayna görüntüsü",
+      "Problem ve mantık"
+    ];
+
+    const RENKLER = {
+      "kırmızı": "#e53935",
+      "mavi": "#1e88e5",
+      "yeşil": "#43a047",
+      "sarı": "#fdd835",
+      "mor": "#8e24aa",
+      "turuncu": "#fb8c00"
+    };
+
+    const SEKILLER = ["daire", "kare", "üçgen", "yıldız", "altıgen", "baklava"];
+    const ISIMLER = ["Ali", "Ayşe", "Can", "Ece", "Mert", "Zeynep", "Ada", "Emir", "Defne", "Kerem"];
+
+    const SORU_GEN = 820, SORU_YUK = 300;
+    const SEC_GEN = 180, SEC_YUK = 140;
+    const STORAGE_KEY = "bilsem_3sinif_sonuclar_v1";
+
+    // =================== RASTGELE YARDIMCILAR ===================
+    function randInt(min, max) {
+      // Python random.randint(min, max) ile birebir aynı (ikisi de dahil)
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randRange(stop) {
+      return Math.floor(Math.random() * stop);
+    }
+
+    function randUniform(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function choice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function sample(arr, k) {
+      return shuffle(arr).slice(0, k);
+    }
+
+    // =================== CANVAS ÇİZİM YARDIMCILARI ===================
+    function setupCanvas(canvas, logicalW, logicalH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = logicalW * dpr;
+      canvas.height = logicalH * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, logicalW, logicalH);
+      return ctx;
+    }
+
+    function _dondur(noktalar, cx, cy, aci) {
+      const a = (aci * Math.PI) / 180;
+      const cosA = Math.cos(a);
+      const sinA = Math.sin(a);
+      return noktalar.map(([x, y]) => [
+        cx + x * cosA - y * sinA,
+        cy + x * sinA + y * cosA
+      ]);
+    }
+
+    function _cokgen(n, r, baslangic = -90) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const rad = ((baslangic + (360 * i) / n) * Math.PI) / 180;
+        pts.push([r * Math.cos(rad), r * Math.sin(rad)]);
+      }
+      return pts;
+    }
+
+    function sekilCiz(ctx, tur, cx, cy, r, renk, aci = 0) {
+      ctx.save();
+      ctx.fillStyle = renk;
+      ctx.strokeStyle = "#222222";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+
+      if (tur === "daire") {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        return;
+      }
+
+      let nokta = [];
+      if (tur === "kare") {
+        nokta = _cokgen(4, r * 1.1, -45);
+      } else if (tur === "üçgen") {
+        nokta = _cokgen(3, r * 1.15).map(([x, y]) => [x, y + r * 0.2]);
+      } else if (tur === "altıgen") {
+        nokta = _cokgen(6, r);
+      } else if (tur === "baklava") {
+        nokta = [
+          [0, -r],
+          [r * 0.62, 0],
+          [0, r],
+          [-r * 0.62, 0]
+        ];
+      } else if (tur === "yıldız") {
+        for (let i = 0; i < 10; i++) {
+          const rr = i % 2 === 0 ? r * 1.1 : r * 0.45;
+          const a = ((-90 + 36 * i) * Math.PI) / 180;
+          nokta.push([rr * Math.cos(a), rr * Math.sin(a)]);
+        }
+      } else if (tur === "ok") {
+        nokta = [
+          [0, -r],
+          [r * 0.65, -r * 0.1],
+          [r * 0.25, -r * 0.1],
+          [r * 0.25, r],
+          [-r * 0.25, r],
+          [-r * 0.25, -r * 0.1],
+          [-r * 0.65, -r * 0.1]
+        ];
+      }
+
+      const donmus = _dondur(nokta, cx, cy, aci);
+      ctx.beginPath();
+      donmus.forEach(([x, y], idx) => {
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function metinCiz(ctx, w, h, metin, boyut = 26) {
+      ctx.save();
+      ctx.fillStyle = "#1e293b";
+      ctx.font = `bold ${boyut}px Inter, "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const maxWidth = w - 40;
+      const lineHeight = boyut * 1.38;
+      const paragraflar = String(metin).split("\n");
+      const satirlar = [];
+
+      for (const p of paragraflar) {
+        const kelimeler = p.split(" ");
+        let mevcut = "";
+        for (const k of kelimeler) {
+          const test = mevcut ? `${mevcut} ${k}` : k;
+          if (ctx.measureText(test).width > maxWidth && mevcut) {
+            satirlar.push(mevcut);
+            mevcut = k;
+          } else {
+            mevcut = test;
+          }
+        }
+        if (mevcut) satirlar.push(mevcut);
+      }
+
+      const toplamYukseklik = satirlar.length * lineHeight;
+      let y = h / 2 - toplamYukseklik / 2 + lineHeight / 2;
+      for (const s of satirlar) {
+        ctx.fillText(s, w / 2, y);
+        y += lineHeight;
+      }
+      ctx.restore();
+    }
+
+    function izgaraCiz(ctx, izgara, x0, y0, hucre, renk = "#1e88e5") {
+      ctx.save();
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < izgara.length; i++) {
+        for (let j = 0; j < izgara[i].length; j++) {
+          const dolu = izgara[i][j];
+          ctx.fillStyle = dolu ? renk : "#ffffff";
+          ctx.strokeStyle = "#555555";
+          ctx.fillRect(x0 + j * hucre, y0 + i * hucre, hucre, hucre);
+          ctx.strokeRect(x0 + j * hucre, y0 + i * hucre, hucre, hucre);
+        }
+      }
+      ctx.restore();
+    }
+
+    function secenekleriKaristir(dogruAnahtar, yanlisAnahtarlar, keyFn = (x) => JSON.stringify(x)) {
+      const dogruKey = keyFn(dogruAnahtar);
+      const gorulen = new Set([dogruKey]);
+      const yanlislar = [];
+
+      for (const y of yanlisAnahtarlar) {
+        const k = keyFn(y);
+        if (!gorulen.has(k)) {
+          gorulen.add(k);
+          yanlislar.push(y);
+        }
+        if (yanlislar.length === 3) break;
+      }
+      if (yanlislar.length < 3) return null;
+
+      const liste = shuffle([...yanlislar, dogruAnahtar]);
+      const dogruIndex = liste.findIndex((item) => keyFn(item) === dogruKey);
+      return [liste, dogruIndex];
+    }
+
+    function sayiYanlislari(cevap, ozel = []) {
+      const deltas = [1, -1, 2, -2, 3, -3, 5, -5, 10, -10];
+      const adaylar = [...ozel, ...deltas.map((d) => cevap + d)].filter(
+        (a) => a > 0 && a !== cevap
+      );
+      const ilk = ozel.filter((a) => a > 0 && a !== cevap);
+      const kalan = shuffle(adaylar.filter((a) => !ilk.includes(a)));
+      return [...ilk, ...kalan];
+    }
+
+    function sayiSecenek(sayi) {
+      return (ctx, w, h) => metinCiz(ctx, w, h, String(sayi), 32);
+    }
+
+    // =================== 7 SORU ÜRETİCİ ===================
+
+    // 1. Sayı Örüntüsü
+    function soruSayiOruntusu() {
+      const tip = choice(["aritmetik", "artan_fark", "katlanan", "ikili"]);
+      let seri = [];
+      let cevap = 0;
+      let ozel = [];
+
+      if (tip === "aritmetik") {
+        const a = randInt(2, 30);
+        const d = randInt(3, 12);
+        for (let i = 0; i < 5; i++) seri.push(a + i * d);
+        cevap = a + 5 * d;
+        ozel = [a + 5 * d + d, a + 4 * d + 1];
+      } else if (tip === "artan_fark") {
+        const a = randInt(1, 10);
+        let fark = randInt(1, 3);
+        seri = [a];
+        while (seri.length < 5) {
+          seri.push(seri[seri.length - 1] + fark);
+          fark += 1;
+        }
+        cevap = seri[seri.length - 1] + fark;
+        ozel = [seri[seri.length - 1] + fark - 1];
+      } else if (tip === "katlanan") {
+        const a = randInt(1, 4);
+        const k = choice([2, 2, 3]);
+        const n = k === 2 ? 5 : 4;
+        for (let i = 0; i < n; i++) seri.push(a * Math.pow(k, i));
+        cevap = seri[seri.length - 1] * k;
+        ozel = [seri[seri.length - 1] + (seri[seri.length - 1] - seri[seri.length - 2])];
+      } else {
+        const a = randInt(10, 30);
+        const x = randInt(4, 9);
+        const y = randInt(1, x - 1);
+        seri = [a];
+        for (let i = 0; i < 5; i++) {
+          seri.push(seri[seri.length - 1] + (i % 2 === 0 ? x : -y));
+        }
+        cevap = seri[seri.length - 1] + x;
+        ozel = [seri[seri.length - 1] - y];
+      }
+
+      const kutular = [...seri.map(String), "?"];
+
+      const ciz = (ctx, w, h) => {
+        const n = kutular.length;
+        const gen = Math.min(100, (w - 40) / n - 12);
+        const x0 = (w - n * (gen + 12) + 12) / 2;
+        kutular.forEach((k, i) => {
+          const x = x0 + i * (gen + 12);
+          ctx.save();
+          ctx.fillStyle = k === "?" ? "#fff8e1" : "#e3f2fd";
+          ctx.strokeStyle = "#1565c0";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(x, h / 2 - 45, gen, 90, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = k === "?" ? "#e65100" : "#0f172a";
+          ctx.font = `bold 28px Inter, "Segoe UI", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(k, x + gen / 2, h / 2);
+          ctx.restore();
+        });
+      };
+
+      const karisik = secenekleriKaristir(cevap, sayiYanlislari(cevap, ozel));
+      return {
+        metin: "Örüntüde soru işareti yerine hangi sayı gelmelidir?",
+        ciz,
+        secenekler: karisik[0].map((s) => sayiSecenek(s)),
+        dogru: karisik[1]
+      };
+    }
+
+    // 2. Şekil Örüntüsü
+    function soruSekilOruntusu() {
+      const tip = choice(["donme", "iki_dongu"]);
+      const renkDegerleri = Object.values(RENKLER);
+      let dizi = [];
+      let cevap = null;
+      let yanlis = [];
+      let metin = "";
+
+      if (tip === "donme") {
+        const acilar = [0, 45, 90, 135, 180, 225, 270, 315];
+        const bas = choice(acilar);
+        const adim = choice([45, 90, -45, -90]);
+        const renk = choice(renkDegerleri);
+        for (let i = 0; i < 5; i++) {
+          dizi.push(["ok", renk, (((bas + i * adim) % 360) + 360) % 360]);
+        }
+        const hedefAci = (((bas + 5 * adim) % 360) + 360) % 360;
+        cevap = ["ok", renk, hedefAci];
+        yanlis = [180, adim, -adim, 90, -90].map((d) => [
+          "ok",
+          renk,
+          (((hedefAci + d) % 360) + 360) % 360
+        ]);
+        metin = "Oklar bir kurala göre dönüyor. Sıradaki ok hangisidir?";
+      } else {
+        const sekiller = sample(SEKILLER, 2);
+        const renkler = sample(renkDegerleri, 3);
+        for (let i = 0; i < 6; i++) {
+          dizi.push([sekiller[i % 2], renkler[i % 3], 0]);
+        }
+        cevap = [sekiller[6 % 2], renkler[6 % 3], 0];
+        const digerS = sekiller[1 - (6 % 2)];
+        yanlis.push([digerS, cevap[1], 0]);
+        for (const r of renkler) {
+          if (r !== cevap[1]) yanlis.push([cevap[0], r, 0]);
+        }
+        for (const r of renkler) {
+          yanlis.push([digerS, r, 0]);
+        }
+        metin = "Şekiller bir kurala göre dizilmiş. Soru işareti yerine hangisi gelmelidir?";
+      }
+
+      const ciz = (ctx, w, h) => {
+        const n = dizi.length + 1;
+        const bosluk = (w - 40) / n;
+        for (let i = 0; i < n; i++) {
+          const cx = 20 + bosluk * (i + 0.5);
+          ctx.save();
+          ctx.strokeStyle = "#90a4ae";
+          ctx.fillStyle = i < dizi.length ? "#ffffff" : "#fff8e1";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(cx - bosluk / 2 + 5, h / 2 - 55, bosluk - 10, 110, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          if (i < dizi.length) {
+            const [t, r, a] = dizi[i];
+            sekilCiz(ctx, t, cx, h / 2, 36, r, a);
+          } else {
+            ctx.save();
+            ctx.fillStyle = "#e65100";
+            ctx.font = `bold 44px Inter, "Segoe UI", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("?", cx, h / 2);
+            ctx.restore();
+          }
+        }
+      };
+
+      const karisik = secenekleriKaristir(cevap, yanlis);
+      const secenekler = karisik[0].map(
+        (s) => (ctx, w, h) => sekilCiz(ctx, s[0], w / 2, h / 2, 42, s[1], s[2])
+      );
+      return { metin, ciz, secenekler, dogru: karisik[1] };
+    }
+
+    // 3. Matris Tamamlama
+    function soruMatris() {
+      const sekiller = sample(SEKILLER, 3);
+      const renkler = sample(Object.values(RENKLER), 3);
+      const renkSatirda = Math.random() < 0.5;
+      const tablo = [];
+      for (let i = 0; i < 3; i++) {
+        const satir = [];
+        for (let j = 0; j < 3; j++) {
+          satir.push([sekiller[(i + j) % 3], renkSatirda ? renkler[i] : renkler[j]]);
+        }
+        tablo.push(satir);
+      }
+
+      const bi = randRange(3);
+      const bj = randRange(3);
+      const cevap = tablo[bi][bj];
+
+      let yanlis = [];
+      for (const s of sekiller) {
+        if (s !== cevap[0]) yanlis.push([s, cevap[1]]);
+      }
+      for (const r of renkler) {
+        if (r !== cevap[1]) yanlis.push([cevap[0], r]);
+      }
+      for (const s of sekiller) {
+        for (const r of renkler) {
+          yanlis.push([s, r]);
+        }
+      }
+      yanlis = shuffle(yanlis);
+      yanlis.sort(
+        (a, b) =>
+          (Number(a[0] !== cevap[0]) + Number(a[1] !== cevap[1])) -
+          (Number(b[0] !== cevap[0]) + Number(b[1] !== cevap[1]))
+      );
+
+      const ciz = (ctx, w, h) => {
+        const hucre = 90;
+        const x0 = (w - 3 * hucre) / 2;
+        const y0 = (h - 3 * hucre) / 2;
+        for (let i = 0; i < 3; i++) {
+          for (let j = 0; j < 3; j++) {
+            const x = x0 + j * hucre;
+            const y = y0 + i * hucre;
+            ctx.save();
+            ctx.fillStyle = i === bi && j === bj ? "#fff8e1" : "#ffffff";
+            ctx.strokeStyle = "#455a64";
+            ctx.lineWidth = 2;
+            ctx.fillRect(x, y, hucre, hucre);
+            ctx.strokeRect(x, y, hucre, hucre);
+            ctx.restore();
+
+            if (i === bi && j === bj) {
+              ctx.save();
+              ctx.fillStyle = "#e65100";
+              ctx.font = `bold 40px Inter, "Segoe UI", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText("?", x + hucre / 2, y + hucre / 2);
+              ctx.restore();
+            } else {
+              const [t, r] = tablo[i][j];
+              sekilCiz(ctx, t, x + hucre / 2, y + hucre / 2, 30, r);
+            }
+          }
+        }
+      };
+
+      const karisik = secenekleriKaristir(cevap, yanlis);
+      const secenekler = karisik[0].map(
+        (s) => (ctx, w, h) => sekilCiz(ctx, s[0], w / 2, h / 2, 42, s[1])
+      );
+      return {
+        metin: "Tablodaki kuralı bul. Soru işareti yerine hangisi gelmelidir?",
+        ciz,
+        secenekler,
+        dogru: karisik[1]
+      };
+    }
+
+    // 4. Farklı Olanı Bul
+    function soruFarkli() {
+      const renkDegerleri = Object.values(RENKLER);
+      const [disS, icS] = sample(SEKILLER, 2);
+      const [disR, icR] = sample(renkDegerleri, 2);
+      const temel = [disS, disR, icS, icR];
+      const ozellik = randRange(4);
+      const farkli = [...temel];
+
+      if (ozellik === 0 || ozellik === 2) {
+        farkli[ozellik] = choice(SEKILLER.filter((s) => s !== disS && s !== icS));
+      } else {
+        farkli[ozellik] = choice(renkDegerleri.filter((r) => r !== disR && r !== icR));
+      }
+
+      const dogru = randRange(4);
+      const ogeler = Array.from({ length: 4 }, (_, i) => (i === dogru ? [...farkli] : [...temel]));
+
+      const ogeCiz = (ctx, w, h, o) => {
+        sekilCiz(ctx, o[0], w / 2, h / 2, 50, o[1]);
+        sekilCiz(ctx, o[2], w / 2, h / 2, 18, o[3]);
+      };
+
+      const ciz = (ctx, w, h) => {
+        metinCiz(ctx, w, h, "Aşağıdaki şekillere dikkatlice bak.\nBiri diğerlerinden farklı.", 24);
+      };
+
+      return {
+        metin: "Hangisi diğerlerinden farklıdır?",
+        ciz,
+        secenekler: ogeler.map((o) => (ctx, w, h) => ogeCiz(ctx, w, h, o)),
+        dogru
+      };
+    }
+
+    // 5. Dikkat ve Sayma
+    function soruSayma() {
+      const sekiller = sample(["daire", "kare", "üçgen", "yıldız"], 3);
+      const renkAdlari = sample(Object.keys(RENKLER), 3);
+      const hedef = [choice(sekiller), choice(renkAdlari)];
+
+      const hucreler = [];
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 9; j++) {
+          hucreler.push([i, j]);
+        }
+      }
+      const secilen = sample(hucreler, randInt(16, 24));
+      const ogeler = secilen.map(([i, j]) => [
+        i,
+        j,
+        choice(sekiller),
+        choice(renkAdlari),
+        randUniform(-12, 12),
+        randUniform(-8, 8),
+        choice([0, 15, -15])
+      ]);
+
+      const sayi = ogeler.filter((o) => o[2] === hedef[0] && o[3] === hedef[1]).length;
+      if (sayi < 2) return soruSayma();
+
+      const ciz = (ctx, w, h) => {
+        const hw = (w - 40) / 9;
+        const hh = (h - 20) / 4;
+        for (const [i, j, s, r, dx, dy, aci] of ogeler) {
+          sekilCiz(
+            ctx,
+            s,
+            20 + hw * (j + 0.5) + dx,
+            10 + hh * (i + 0.5) + dy,
+            22,
+            RENKLER[r],
+            aci
+          );
+        }
+      };
+
+      const karisik = secenekleriKaristir(sayi, sayiYanlislari(sayi));
+      return {
+        metin: `Resimde kaç tane ${hedef[1].toLocaleUpperCase("tr-TR")} ${hedef[0].toLocaleUpperCase("tr-TR")} var?`,
+        ciz,
+        secenekler: karisik[0].map((s) => sayiSecenek(s)),
+        dogru: karisik[1]
+      };
+    }
+
+    // 6. Ayna Görüntüsü
+    function soruAyna() {
+      let izgara, ayna;
+      const tumHucreler = [];
+      for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) tumHucreler.push([i, j]);
+      }
+
+      while (true) {
+        izgara = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+        for (const [i, j] of sample(tumHucreler, randInt(5, 7))) {
+          izgara[i][j] = 1;
+        }
+        ayna = izgara.map((satir) => [...satir].reverse());
+        const ters = [...izgara].reverse();
+        if (JSON.stringify(ayna) !== JSON.stringify(izgara) && JSON.stringify(ters) !== JSON.stringify(izgara)) {
+          break;
+        }
+      }
+
+      const ters = [...izgara].reverse();
+      const yuz80 = [...izgara].reverse().map((s) => [...s].reverse());
+      const bozuk = ayna.map((s) => [...s]);
+      const ri = randRange(4);
+      const rj = randRange(4);
+      bozuk[ri][rj] = 1 - bozuk[ri][rj];
+
+      const yanlis = [izgara, bozuk, ters, yuz80];
+      const renk = choice(Object.values(RENKLER));
+
+      const ciz = (ctx, w, h) => {
+        const hucre = 50;
+        const x0 = w / 2 - 4 * hucre - 30;
+        const y0 = (h - 4 * hucre) / 2;
+        izgaraCiz(ctx, izgara, x0, y0, hucre, renk);
+
+        const ax = w / 2 + 10;
+        ctx.save();
+        ctx.fillStyle = "#b0bec5";
+        ctx.strokeStyle = "#546e7a";
+        ctx.lineWidth = 2;
+        ctx.fillRect(ax, y0 - 20, 14, 4 * hucre + 40);
+        ctx.strokeRect(ax, y0 - 20, 14, 4 * hucre + 40);
+
+        ctx.fillStyle = "#263238";
+        ctx.font = `bold 14px Inter, "Segoe UI", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("AYNA", ax + 7, y0 - 30);
+        ctx.restore();
+      };
+
+      const karisik = secenekleriKaristir(ayna, yanlis);
+      if (!karisik) return soruAyna();
+
+      const secenekler = karisik[0].map(
+        (g) => (ctx, w, h) => izgaraCiz(ctx, g, (w - 100) / 2, (h - 100) / 2, 25, renk)
+      );
+      return {
+        metin: "Sol taraftaki şekil aynaya bakıyor. Aynada nasıl görünür?",
+        ciz,
+        secenekler,
+        dogru: karisik[1]
+      };
+    }
+
+    // 7. Problem ve Mantık
+    function soruProblem() {
+      const tip = choice(["carpma", "paylasma", "yas", "bacak", "siralama", "saat"]);
+      const [ad1] = sample(ISIMLER, 2);
+
+      if (tip === "carpma") {
+        const a = randInt(3, 7);
+        const b = randInt(4, 9);
+        const c_ = randInt(2, 4);
+        const metin = `${ad1}'in ${c_} kutusu var. Her kutuda ${a} sıra, her sırada ${b} kalem var. ${ad1}'in toplam kaç kalemi vardır?`;
+        const cevap = a * b * c_;
+        const ozel = [a * b, a * b + c_, (a + b) * c_];
+        const karisik = secenekleriKaristir(cevap, sayiYanlislari(cevap, ozel));
+        return {
+          metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+          ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 23),
+          secenekler: karisik[0].map((s) => sayiSecenek(s)),
+          dogru: karisik[1]
+        };
+      }
+
+      if (tip === "paylasma") {
+        const k = randInt(2, 5);
+        const e = randInt(3, 9);
+        const y = randInt(2, 9);
+        const t = k * e + y;
+        const metin = `${ad1}'in ${t} cevizi vardı. ${y} tanesini yedi, kalanları ${k} arkadaşına eşit olarak paylaştırdı. Her arkadaşı kaç ceviz aldı?`;
+        const cevap = e;
+        const ozel = [Math.floor(t / k), e + 1, t - y];
+        const karisik = secenekleriKaristir(cevap, sayiYanlislari(cevap, ozel));
+        return {
+          metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+          ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 23),
+          secenekler: karisik[0].map((s) => sayiSecenek(s)),
+          dogru: karisik[1]
+        };
+      }
+
+      if (tip === "yas") {
+        const a = randInt(8, 12);
+        const b = randInt(2, 5);
+        const c_ = randInt(2, 6);
+        const metin = `${ad1} ${a} yaşındadır. Kardeşi ${ad1}'den ${b} yaş küçüktür. ${c_} yıl sonra ikisinin yaşları toplamı kaç olur?`;
+        const cevap = 2 * a - b + 2 * c_;
+        const ozel = [2 * a - b + c_, 2 * a + b + 2 * c_, 2 * a - b];
+        const karisik = secenekleriKaristir(cevap, sayiYanlislari(cevap, ozel));
+        return {
+          metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+          ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 23),
+          secenekler: karisik[0].map((s) => sayiSecenek(s)),
+          dogru: karisik[1]
+        };
+      }
+
+      if (tip === "bacak") {
+        const t = randInt(3, 9);
+        const k = randInt(2, 8);
+        const metin = `Bir çiftlikte ${t} tavuk ve ${k} koyun var. Bu hayvanların toplam kaç bacağı vardır?`;
+        const cevap = 2 * t + 4 * k;
+        const ozel = [4 * (t + k), 2 * (t + k), 4 * t + 2 * k];
+        const karisik = secenekleriKaristir(cevap, sayiYanlislari(cevap, ozel));
+        return {
+          metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+          ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 23),
+          secenekler: karisik[0].map((s) => sayiSecenek(s)),
+          dogru: karisik[1]
+        };
+      }
+
+      if (tip === "saat") {
+        const sa = randInt(8, 15);
+        const dkList = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+        const sureList = [20, 25, 30, 35, 40, 45, 50, 55];
+        const dk = choice(dkList);
+        const sure = choice(sureList);
+        const bitis = sa * 60 + dk + sure;
+
+        const yaz = (toplam) => {
+          const hStr = String(Math.floor(toplam / 60)).padStart(2, "0");
+          const mStr = String(toplam % 60).padStart(2, "0");
+          return `${hStr}:${mStr}`;
+        };
+
+        const metin = `Ders saat ${String(sa).padStart(2, "0")}:${String(dk).padStart(2, "0")}'da başladı ve ${sure} dakika sürdü. Ders saat kaçta bitti?`;
+        const karisik = secenekleriKaristir(
+          yaz(bitis),
+          [-10, 10, -5, 5, 60, -60].map((d) => yaz(bitis + d))
+        );
+
+        return {
+          metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+          ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 23),
+          secenekler: karisik[0].map((s) => (ctx, w, h) => metinCiz(ctx, w, h, s, 28)),
+          dogru: karisik[1]
+        };
+      }
+
+      // siralama
+      const kisiler = sample(ISIMLER, 4); // uzundan kısaya gerçek sıra
+      const cumleler = shuffle([
+        `${kisiler[0]}, ${kisiler[1]}'den uzundur.`,
+        `${kisiler[1]}, ${kisiler[2]}'den uzundur.`,
+        `${kisiler[2]}, ${kisiler[3]}'den uzundur.`
+      ]);
+      const soruTipi = choice(["en kısa", "en uzun", "ikinci en uzun"]);
+      const cevapAd = {
+        "en kısa": kisiler[3],
+        "en uzun": kisiler[0],
+        "ikinci en uzun": kisiler[1]
+      }[soruTipi];
+
+      const metin = `${cumleler.join(" ")}\nBuna göre ${soruTipi} kimdir?`;
+      const secenekAdlari = shuffle(kisiler);
+
+      return {
+        metin: "Soruyu dikkatlice oku ve doğru cevabı seç.",
+        ciz: (ctx, w, h) => metinCiz(ctx, w, h, metin, 22),
+        secenekler: secenekAdlari.map((s) => (ctx, w, h) => metinCiz(ctx, w, h, s, 25)),
+        dogru: secenekAdlari.indexOf(cevapAd)
+      };
+    }
+
+    const URETICILER = {
+      "Sayı örüntüsü": soruSayiOruntusu,
+      "Şekil örüntüsü": soruSekilOruntusu,
+      "Matris tamamlama": soruMatris,
+      "Farklı olanı bul": soruFarkli,
+      "Dikkat ve sayma": soruSayma,
+      "Ayna görüntüsü": soruAyna,
+      "Problem ve mantık": soruProblem
+    };
+
+    function sinavOlustur(adet) {
+      const sirali = shuffle(
+        Array.from({ length: adet }, (_, i) => KATEGORILER[i % KATEGORILER.length])
+      );
+      return sirali.map((kat) => {
+        const s = URETICILER[kat]();
+        s.kategori = kat;
+        return s;
+      });
+    }
+
+    // =================== UYGULAMA DURUMU VE KONTROL ===================
+    const state = {
+      ad: "Öğrenci",
+      sorular: [],
+      cevaplar: [],
+      sira: 0,
+      kalan: SINAV_SURESI_DK * 60,
+      baslama: null,
+      gecenSn: 0,
+      inceleme: false,
+      timerId: null,
+      sonSonuc: null
+    };
+
+    const screens = {
+      start: document.getElementById("screen-start"),
+      exam: document.getElementById("screen-exam"),
+      result: document.getElementById("screen-result")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    function sinaviBaslat() {
+      const rawName = document.getElementById("student-name").value.trim();
+      state.ad = rawName || "Öğrenci";
+      state.sorular = sinavOlustur(SORU_SAYISI);
+      state.cevaplar = Array(SORU_SAYISI).fill(null);
+      state.sira = 0;
+      state.kalan = SINAV_SURESI_DK * 60;
+      state.baslama = new Date();
+      state.inceleme = false;
+
+      clearInterval(state.timerId);
+      showScreen("exam");
+      soruGoster();
+      sayaciBaslat();
+    }
+
+    function sayaciBaslat() {
+      guncelleSayacGorunumu();
+      state.timerId = setInterval(() => {
+        state.kalan -= 1;
+        guncelleSayacGorunumu();
+        if (state.kalan <= 0) {
+          clearInterval(state.timerId);
+          sinaviBitir();
+        }
+      }, 1000);
+    }
+
+    function guncelleSayacGorunumu() {
+      const lblSure = document.getElementById("lbl-sure");
+      if (state.inceleme) {
+        lblSure.textContent = "🔍 İnceleme Modu";
+        lblSure.className = "font-extrabold text-sm sm:text-base px-3 py-1 rounded-xl bg-purple-700 text-white";
+        return;
+      }
+      const pozitif = Math.max(0, state.kalan);
+      const dk = String(Math.floor(pozitif / 60)).padStart(2, "0");
+      const sn = String(pozitif % 60).padStart(2, "0");
+      lblSure.textContent = `⏱ ${dk}:${sn}`;
+      if (pozitif <= 60) {
+        lblSure.className = "font-extrabold text-base sm:text-lg px-3 py-1 rounded-xl bg-red-600 text-white animate-pulse";
+      } else {
+        lblSure.className = "font-extrabold text-base sm:text-lg px-3 py-1 rounded-xl bg-white/15 text-white";
+      }
+    }
+
+    function soruGoster() {
+      const s = state.sorular[state.sira];
+      const n = state.sorular.length;
+
+      document.getElementById("lbl-sira").textContent = `Soru ${state.sira + 1} / ${n}`;
+      document.getElementById("lbl-kat").textContent = s.kategori;
+      document.getElementById("lbl-metin").textContent = s.metin;
+      document.getElementById("progress-bar").style.width = `${((state.sira + 1) / n) * 100}%`;
+
+      // Ana soru tuvali çizimi
+      const qCanvas = document.getElementById("question-canvas");
+      const qCtx = setupCanvas(qCanvas, SORU_GEN, SORU_YUK);
+      s.ciz(qCtx, SORU_GEN, SORU_YUK);
+
+      // 4 seçenek tuvali çizimi
+      for (let i = 0; i < 4; i++) {
+        const oCanvas = document.getElementById(`opt-canvas-${i}`);
+        const oCtx = setupCanvas(oCanvas, SEC_GEN, SEC_YUK);
+        s.secenekler[i](oCtx, SEC_GEN, SEC_YUK);
+      }
+
+      cerceveleriGuncelle();
+      altDugmeleriGuncelle();
+    }
+
+    function cerceveleriGuncelle() {
+      const s = state.sorular[state.sira];
+      const secim = state.cevaplar[state.sira];
+
+      for (let i = 0; i < 4; i++) {
+        const card = document.getElementById(`opt-card-${i}`);
+        card.classList.toggle("review-mode", state.inceleme);
+        card.style.borderColor = "#cfd8dc";
+        card.style.backgroundColor = "#ffffff";
+
+        if (state.inceleme) {
+          if (i === s.dogru) {
+            card.style.borderColor = "#43a047";
+            card.style.backgroundColor = "#f1f8e9";
+          } else if (i === secim) {
+            card.style.borderColor = "#e53935";
+            card.style.backgroundColor = "#ffebee";
+          }
+        } else if (i === secim) {
+          card.style.borderColor = "#1565c0";
+          card.style.backgroundColor = "#eff6ff";
+        }
+      }
+    }
+
+    function altDugmeleriGuncelle() {
+      const container = document.getElementById("exam-controls");
+      const n = state.sorular.length;
+      const s = state.sorular[state.sira];
+      container.innerHTML = "";
+
+      if (state.inceleme) {
+        if (state.sira > 0) {
+          const btnPrev = document.createElement("button");
+          btnPrev.className = "px-5 py-2.5 rounded-xl bg-[#546e7a] hover:bg-[#37474f] text-white font-bold shadow-sm transition cursor-pointer";
+          btnPrev.textContent = "◀ Önceki";
+          btnPrev.onclick = () => {
+            state.sira -= 1;
+            soruGoster();
+          };
+          container.appendChild(btnPrev);
+        }
+
+        if (state.sira < n - 1) {
+          const btnNext = document.createElement("button");
+          btnNext.className = "px-5 py-2.5 rounded-xl bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold shadow-sm transition cursor-pointer";
+          btnNext.textContent = "Sonraki ▶";
+          btnNext.onclick = () => {
+            state.sira += 1;
+            soruGoster();
+          };
+          container.appendChild(btnNext);
+        }
+
+        const btnBack = document.createElement("button");
+        btnBack.className = "px-5 py-2.5 rounded-xl bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold shadow-sm transition cursor-pointer";
+        btnBack.textContent = "Sonuçlara Dön";
+        btnBack.onclick = () => {
+          state.inceleme = false;
+          showScreen("result");
+        };
+        container.appendChild(btnBack);
+
+        const cevap = state.cevaplar[state.sira];
+        const dogruHarf = "ABCD"[s.dogru];
+        let durumMetin = "";
+        let durumRenk = "";
+        if (cevap === null) {
+          durumMetin = `○ Boş bırakıldı (Doğru cevap: ${dogruHarf})`;
+          durumRenk = "bg-slate-200 text-slate-800";
+        } else if (cevap === s.dogru) {
+          durumMetin = `✔ Doğru (${dogruHarf})`;
+          durumRenk = "bg-green-100 text-green-800 border border-green-300";
+        } else {
+          durumMetin = `✘ Yanlış (Senin cevabın: ${"ABCD"[cevap]} • Doğru: ${dogruHarf})`;
+          durumRenk = "bg-red-100 text-red-800 border border-red-300";
+        }
+
+        const badge = document.createElement("span");
+        badge.className = `px-4 py-2 rounded-xl font-bold text-sm sm:text-base ${durumRenk}`;
+        badge.textContent = durumMetin;
+        container.appendChild(badge);
+      } else {
+        const son = state.sira === n - 1;
+
+        const btnBlank = document.createElement("button");
+        btnBlank.className = "px-6 py-3 rounded-2xl bg-[#78909c] hover:bg-[#546e7a] text-white font-bold text-base shadow-sm transition cursor-pointer";
+        btnBlank.textContent = "Boş Bırak";
+        btnBlank.onclick = () => {
+          state.cevaplar[state.sira] = null;
+          ileriGit();
+        };
+        container.appendChild(btnBlank);
+
+        const btnNext = document.createElement("button");
+        btnNext.className = son
+          ? "px-7 py-3 rounded-2xl bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold text-base shadow-md transition cursor-pointer"
+          : "px-7 py-3 rounded-2xl bg-[#1565c0] hover:bg-[#0d47a1] text-white font-bold text-base shadow-md transition cursor-pointer";
+        btnNext.textContent = son ? "Sınavı Bitir ✔" : "Sonraki ▶";
+        btnNext.onclick = ileriGit;
+        container.appendChild(btnNext);
+      }
+    }
+
+    function ileriGit() {
+      if (state.sira < state.sorular.length - 1) {
+        state.sira += 1;
+        soruGoster();
+      } else {
+        sinaviBitir();
+      }
+    }
+
+    function sinaviBitir() {
+      clearInterval(state.timerId);
+      state.gecenSn = SINAV_SURESI_DK * 60 - Math.max(state.kalan, 0);
+
+      let dogru = 0;
+      let bos = 0;
+      state.sorular.forEach((s, idx) => {
+        const c = state.cevaplar[idx];
+        if (c === null) bos += 1;
+        else if (c === s.dogru) dogru += 1;
+      });
+      const yanlis = state.sorular.length - dogru - bos;
+      const puan = Math.round((100 * dogru) / state.sorular.length);
+
+      const tarihStr = formatTarih(state.baslama);
+      const kayit = {
+        tarih: tarihStr,
+        ad: state.ad,
+        dogru,
+        yanlis,
+        bos,
+        puan,
+        sureDk: Number((state.gecenSn / 60).toFixed(1))
+      };
+      state.sonSonuc = kayit;
+      sonucuKaydet(kayit);
+
+      // Sonuç ekranını doldur
+      document.getElementById("res-title").textContent = `Sınav bitti, ${state.ad}!`;
+      const scoreEl = document.getElementById("res-score");
+      const msgEl = document.getElementById("res-msg");
+      scoreEl.textContent = `PUAN: ${puan}`;
+
+      if (puan >= 85) {
+        scoreEl.style.color = "#2e7d32";
+        msgEl.textContent = "Harika! Çok başarılısın!";
+      } else if (puan >= 60) {
+        scoreEl.style.color = "#f57f17";
+        msgEl.textContent = "Güzel iş! Biraz daha pratikle daha da iyi olacaksın.";
+      } else {
+        scoreEl.style.color = "#c62828";
+        msgEl.textContent = "Pes etmek yok! Tekrar deneyerek gelişeceksin.";
+      }
+
+      document.getElementById("res-correct").textContent = dogru;
+      document.getElementById("res-wrong").textContent = yanlis;
+      document.getElementById("res-blank").textContent = bos;
+      const dk = Math.floor(state.gecenSn / 60);
+      const sn = state.gecenSn % 60;
+      document.getElementById("res-time").textContent = `${dk} dk ${sn} sn`;
+
+      const tbody = document.getElementById("res-table-body");
+      tbody.innerHTML = "";
+      KATEGORILER.forEach((kat) => {
+        const katSorulari = state.sorular
+          .map((s, idx) => ({ s, c: state.cevaplar[idx] }))
+          .filter((item) => item.s.kategori === kat);
+
+        const top = katSorulari.length;
+        if (top === 0) return;
+        const d = katSorulari.filter((item) => item.c === item.s.dogru).length;
+        const oran = Math.round((100 * d) / top);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-semibold text-slate-700">${kat}</td>
+          <td class="py-2.5 px-3 text-center font-bold text-slate-800">${d}</td>
+          <td class="py-2.5 px-3 text-center text-slate-600">${top}</td>
+          <td class="py-2.5 px-4 text-center font-extrabold ${oran < 50 ? "text-[#c62828]" : "text-[#2e7d32]"}">%${oran}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      showScreen("result");
+    }
+
+    // =================== KAYIT VE CSV İŞLEMLERİ ===================
+    function formatTarih(d) {
+      const gun = String(d.getDate()).padStart(2, "0");
+      const ay = String(d.getMonth() + 1).padStart(2, "0");
+      const yil = d.getFullYear();
+      const saat = String(d.getHours()).padStart(2, "0");
+      const dk = String(d.getMinutes()).padStart(2, "0");
+      return `${gun}.${ay}.${yil} ${saat}:${dk}`;
+    }
+
+    function kayitlariGetir() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function sonucuKaydet(kayit) {
+      try {
+        const mevcut = kayitlariGetir();
+        mevcut.push(kayit);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mevcut));
+      } catch {
+        // Depolama doluysa sessizce geç
+      }
+    }
+
+    function csvIndir(kayitListesi) {
+      if (!kayitListesi || kayitListesi.length === 0) {
+        showToast("İndirilecek kayıtlı sonuç bulunamadı.");
+        return;
+      }
+      const baslik = ["Tarih", "Ad", "Doğru", "Yanlış", "Boş", "Puan", "Süre (dk)"].join(";");
+      const satirlar = kayitListesi.map((k) =>
+        [k.tarih, `"${String(k.ad).replace(/"/g, '""')}"`, k.dogru, k.yanlis, k.bos, k.puan, k.sureDk].join(";")
+      );
+      // Python utf-8-sig ile uyumlu UTF-8 BOM + noktalı virgül ayraç
+      const icerik = "\uFEFF" + [baslik, ...satirlar].join("\r\n");
+      const blob = new Blob([icerik], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bilsem_sonuclar.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("bilsem_sonuclar.csv indirildi!");
+    }
+
+    function gecmisModalAc() {
+      const modal = document.getElementById("modal-history");
+      const content = document.getElementById("history-content");
+      const liste = kayitlariGetir().slice().reverse();
+
+      if (liste.length === 0) {
+        content.innerHTML = `<p class="text-center text-slate-500 py-8">Henüz tamamlanmış bir deneme sınavı kaydı yok.</p>`;
+      } else {
+        const rows = liste
+          .map(
+            (k) => `
+            <tr class="border-b border-slate-100 hover:bg-slate-50">
+              <td class="py-2 px-3 text-xs sm:text-sm text-slate-600">${k.tarih}</td>
+              <td class="py-2 px-3 font-semibold text-slate-800">${k.ad}</td>
+              <td class="py-2 px-2 text-center text-green-700 font-bold">${k.dogru}</td>
+              <td class="py-2 px-2 text-center text-red-700 font-bold">${k.yanlis}</td>
+              <td class="py-2 px-2 text-center text-slate-500">${k.bos}</td>
+              <td class="py-2 px-3 text-center font-extrabold text-[#0d47a1]">${k.puan}</td>
+            </tr>`
+          )
+          .join("");
+
+        content.innerHTML = `
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold">
+                <tr>
+                  <th class="py-2 px-3">Tarih</th>
+                  <th class="py-2 px-3">Ad</th>
+                  <th class="py-2 px-2 text-center">D</th>
+                  <th class="py-2 px-2 text-center">Y</th>
+                  <th class="py-2 px-2 text-center">B</th>
+                  <th class="py-2 px-3 text-center">Puan</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+      modal.classList.remove("hidden");
+    }
+
+    // =================== OLAY DİNLEYİCİLERİ ===================
+    document.getElementById("btn-start").addEventListener("click", sinaviBaslat);
+    document.getElementById("student-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sinaviBaslat();
+    });
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`opt-card-${i}`).addEventListener("click", () => {
+        if (state.inceleme) return;
+        state.cevaplar[state.sira] = i;
+        cerceveleriGuncelle();
+      });
+    }
+
+    document.getElementById("btn-review").addEventListener("click", () => {
+      state.inceleme = true;
+      state.sira = 0;
+      showScreen("exam");
+      guncelleSayacGorunumu();
+      soruGoster();
+    });
+
+    document.getElementById("btn-download-csv").addEventListener("click", () => {
+      csvIndir(kayitlariGetir());
+    });
+
+    document.getElementById("btn-new-exam").addEventListener("click", () => {
+      showScreen("start");
+    });
+
+    document.getElementById("btn-history-open").addEventListener("click", gecmisModalAc);
+    document.getElementById("btn-history-close").addEventListener("click", () => {
+      document.getElementById("modal-history").classList.add("hidden");
+    });
+    document.getElementById("btn-history-csv").addEventListener("click", () => {
+      csvIndir(kayitlariGetir());
+    });
+    document.getElementById("btn-history-clear").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      gecmisModalAc();
+      showToast("Geçmiş sonuçlar temizlendi.");
+    });
+
+    // Pencere yeniden boyutlandırıldığında netliği koru
+    window.addEventListener("resize", () => {
+      if (!screens.exam.classList.contains("hidden") && state.sorular.length > 0) {
+        soruGoster();
+      }
+    });
+  </script>
+</body>
+</html>
